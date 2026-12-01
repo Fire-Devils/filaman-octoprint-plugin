@@ -1,0 +1,30 @@
+.filaman-sidebar .filaman-connection { margin: 0 0 6px; }
+.filaman-tool { padding: 6px 0; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+.filaman-tool:first-child { border-top: 0; }
+.filaman-tool-head { display: flex; justify-content: space-between; align-items: baseline; }
+.filaman-spool { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.filaman-spool-text { min-width: 0; flex: 1 1 auto; }
+.filaman-spool-name { font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filaman-swatch {
+    display: inline-block; flex: 0 0 auto; width: 22px; height: 22px; min-width: 22px;
+    border-radius: 4px; border: 1px solid rgba(128, 128, 128, 0.6); vertical-align: middle;
+    background-image: linear-gradient(45deg, rgba(128,128,128,.25) 25%, transparent 25%, transparent 75%, rgba(128,128,128,.25) 75%);
+    background-size: 8px 8px;
+}
+.filaman-tool-actions { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+.filaman-suggestion, .filaman-queue .alert { margin: 8px 0 4px; }
+.filaman-entry { padding: 4px 0; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+
+.filaman-modal.modal { width: 90%; max-width: 1100px; left: 50%; margin-left: -45%; }
+@media (min-width: 1223px) { .filaman-modal.modal { margin-left: -550px; } }
+.filaman-modal .modal-body { max-height: 65vh; }
+.filaman-modal-toolbar { display: flex; gap: 6px; align-items: flex-start; }
+.filaman-modal-toolbar input.filaman-search { flex: 1 1 auto; margin-bottom: 8px; }
+.filaman-table-wrap { overflow-x: auto; }
+.filaman-table th a { color: inherit; white-space: nowrap; text-decoration: none; }
+.filaman-table .filaman-col-swatch { width: 30px; }
+.filaman-table td { vertical-align: middle; }
+.filaman-row { cursor: pointer; }
+.filaman-row:focus { outline: 2px solid #08c; outline-offset: -2px; }
+.filaman-row.filaman-current td { font-weight: bold; }
+.filaman-test-result { margin-left: 8px; }

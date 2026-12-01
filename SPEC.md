@@ -88,3 +88,10 @@ Spool deleted in FilaMan (404 on refresh): keep selection, notice once.
 - Escape everything: spool texts are untrusted (text bindings, never html; PNotify text escaped). Colours only if `#[0-9a-f]{6}`.
 - Works with dark themes and touch UI; buttons disabled without MANAGE permission; keyboard/aria labels.
 - All strings through `gettext` / `_()`; German translation in `octoprint_filaman/translations/de/LC_MESSAGES/messages.{po,mo}` (informal "du").
+
+## Changes after review (override the text above)
+- Counting depends only on `track_usage` and tag `source:file`; PrintStarted resets nothing. Modal state resets on Connecting/Disconnected/PrinterReset.
+- POST: only certificate verification errors are NotSent, other TLS errors are Uncertain. A 2xx POST with an unreadable body counts as done.
+- 404 on the spool fetch in the sender -> `failed` (`http_404`). Failed checkpoint recovery is kept as `checkpoint.json.recovery-<ts>`.
+- Autoset baseline is renewed after off/on and after poll gaps of more than 10 minutes.
+- Pre-print check uses `onBeforePrintStart`; `GET /requirements?origin=&path=` checks a specific local file.

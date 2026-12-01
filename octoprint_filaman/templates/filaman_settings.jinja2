@@ -1,0 +1,123 @@
+<form class="form-horizontal filaman-settings" onsubmit="return false;" data-bind="with: settings.settings.plugins.filaman">
+    <h3>{{ _("FilaMan") }}</h3>
+
+    <div class="alert alert-info">
+        <strong>{{ _("Required permissions of the API key user:") }}</strong>
+        {{ _("read spools, read spool events, create consumption events, change the location of spools.") }}
+        <br>
+        {{ _("Only printing from OctoPrint is tracked. Prints from the printer's SD card are not.") }}
+    </div>
+
+    <h4>{{ _("Connection") }}</h4>
+    <div class="control-group">
+        <label class="control-label" for="filaman_url">{{ _("FilaMan address") }}</label>
+        <div class="controls">
+            <input type="text" id="filaman_url" class="input-xlarge" placeholder="https://filaman.example.com" autocomplete="off" data-bind="value: url">
+            <span class="help-block">{{ _("With or without trailing slash or /api/v1.") }}</span>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label" for="filaman_api_key">{{ _("API key") }}</label>
+        <div class="controls">
+            <input type="password" id="filaman_api_key" class="input-xlarge" autocomplete="new-password" data-bind="value: $root.apiKeyInput, valueUpdate: 'input'">
+            <span class="help-block">{{ _("The stored key is kept when this field is empty. Enter a key only to replace it.") }}</span>
+        </div>
+    </div>
+    <div class="control-group">
+        <div class="controls">
+            <label class="checkbox">
+                <input type="checkbox" data-bind="checked: verify_tls"> {{ _("Verify TLS certificate") }}
+            </label>
+        </div>
+    </div>
+    <div class="control-group">
+        <div class="controls">
+            <button type="button" class="btn" data-bind="click: $root.runTest, enable: !$root.testing()">
+                <i class="fas" data-bind="css: $root.testing() ? 'fa-spinner fa-spin' : 'fa-plug'"></i> {{ _("Test connection") }}
+            </button>
+            <span class="filaman-test-result" style="display: none" role="status" data-bind="visible: $root.testResult(), text: $root.testResult, css: $root.testOk() ? 'text-success' : 'text-error'"></span>
+            <span class="help-block">{{ _("An empty API key field tests with the stored key, but only for the stored address.") }}</span>
+        </div>
+    </div>
+
+    <h4>{{ _("Usage") }}</h4>
+    <div class="control-group">
+        <div class="controls">
+            <label class="checkbox">
+                <input type="checkbox" data-bind="checked: track_usage"> {{ _("Book filament usage to the selected spools") }}
+            </label>
+        </div>
+    </div>
+    <div class="control-group">
+        <div class="controls">
+            <label class="checkbox">
+                <input type="checkbox" data-bind="checked: check_before_print"> {{ _("Check filament before printing") }}
+            </label>
+            <span class="help-block">{{ _("Warns when no spool is selected or a spool does not hold enough filament.") }}</span>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label" for="filaman_margin">{{ _("Safety margin") }}</label>
+        <div class="controls">
+            <div class="input-append">
+                <input type="number" id="filaman_margin" min="0" step="1" class="input-mini" data-bind="value: warn_low_margin_g">
+                <span class="add-on">g</span>
+            </div>
+            <span class="help-block">{{ _("Warn when less than this amount would remain after the print. 0 warns only when it is not enough.") }}</span>
+        </div>
+    </div>
+
+    <h4>{{ _("Storage location") }}</h4>
+    <div class="control-group">
+        <label class="control-label" for="filaman_location">{{ _("Location for spools in use") }}</label>
+        <div class="controls">
+            <select id="filaman_location" class="input-xlarge"
+                    data-bind="options: $root.locationOptions, optionsText: 'name', optionsValue: 'id', value: $root.locationProxy, valueAllowUnset: true">
+            </select>
+            <span class="help-block">{{ _("Selecting a spool moves it to this location in FilaMan.") }}</span>
+        </div>
+    </div>
+    <div class="control-group">
+        <div class="controls">
+            <label class="checkbox">
+                <input type="checkbox" data-bind="checked: restore_location"> {{ _("Move the spool back to its previous location when it is removed") }}
+            </label>
+        </div>
+    </div>
+
+    <h4>{{ _("Scale (automatic selection)") }}</h4>
+    <div class="control-group">
+        <label class="control-label" for="filaman_autoset_mode">{{ _("Mode") }}</label>
+        <div class="controls">
+            <select id="filaman_autoset_mode" data-bind="value: autoset_mode">
+                <option value="off">{{ _("Off") }}</option>
+                <option value="confirm">{{ _("Suggest and ask for confirmation") }}</option>
+                <option value="auto">{{ _("Assign automatically") }}</option>
+            </select>
+            <span class="help-block">{{ _("Reacts to spools weighed on a FilaMan scale. During a print, automatic assignment becomes a suggestion.") }}</span>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label" for="filaman_autoset_tool">{{ _("Tool for automatic assignment") }}</label>
+        <div class="controls">
+            <select id="filaman_autoset_tool" class="input-small" data-bind="options: $root.autosetToolOptions, optionsText: function (t) { return $root.toolLabel(t); }, value: autoset_tool, valueAllowUnset: true"></select>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label" for="filaman_autoset_interval">{{ _("Check interval") }}</label>
+        <div class="controls">
+            <div class="input-append">
+                <input type="number" id="filaman_autoset_interval" min="2" max="60" step="1" class="input-mini" data-bind="value: autoset_interval">
+                <span class="add-on">s</span>
+            </div>
+            <span class="help-block">{{ _("2 to 60 seconds.") }}</span>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label" for="filaman_autoset_device">{{ _("Scale device ID") }}</label>
+        <div class="controls">
+            <input type="text" id="filaman_autoset_device" class="input-xlarge" autocomplete="off" data-bind="value: autoset_device_id">
+            <span class="help-block">{{ _("Optional. Only react to this device. Empty means any scale.") }}</span>
+        </div>
+    </div>
+</form>

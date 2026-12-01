@@ -1,0 +1,96 @@
+<div class="filaman-sidebar" style="display: none" data-bind="visible: true">
+    <p class="filaman-connection small" data-bind="css: connectionCss">
+        <i class="fas" data-bind="css: connectionIcon"></i>
+        <span data-bind="text: connectionText"></span>
+    </p>
+    <p class="small text-error" style="display: none" data-bind="visible: configured() && errorText(), text: errorText"></p>
+    <p class="small muted" data-bind="visible: !trackUsage()" style="display: none">
+        {{ _("Usage tracking is switched off.") }}
+    </p>
+
+    <div class="filaman-tools" data-bind="foreach: tools">
+        <div class="filaman-tool">
+            <div class="filaman-tool-head">
+                <strong data-bind="text: $root.toolLabel(tool)"></strong>
+                <small class="muted" data-bind="visible: used_mm > 0, text: $root.formatLength(used_mm)" style="display: none"></small>
+            </div>
+            <!-- ko if: spool -->
+            <div class="filaman-spool">
+                <span class="filaman-swatch" data-bind="style: $root.swatchStyle(spool.colors)"></span>
+                <div class="filaman-spool-text">
+                    <div class="filaman-spool-name" data-bind="text: $root.spoolTitle(spool)"></div>
+                    <div class="small muted" data-bind="text: $root.spoolSubtitle(spool)"></div>
+                    <div class="small" data-bind="css: {'text-warning': $root.isLow(spool)}">
+                        <i class="fas fa-exclamation-triangle" data-bind="visible: $root.isLow(spool)" style="display: none"></i>
+                        <span data-bind="text: $root.formatWeight(spool.remaining_g)"></span>
+                        <span class="muted" data-bind="text: '#' + spool.id"></span>
+                    </div>
+                </div>
+            </div>
+            <!-- /ko -->
+            <!-- ko if: !spool && spool_id !== null -->
+            <div class="small text-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span data-bind="text: $root.missingSpoolText(spool_id)"></span>
+            </div>
+            <!-- /ko -->
+            <!-- ko if: !spool && spool_id === null -->
+            <div class="small muted">{{ _("No spool selected") }}</div>
+            <!-- /ko -->
+            <div class="filaman-tool-actions">
+                <button type="button" class="btn btn-mini"
+                        data-bind="click: $root.openSpoolModal, enable: $root.canManage() && !$root.busy(), attr: {'aria-label': $root.toolLabel(tool) + ': ' + $root.labels.changeSpool}">
+                    <i class="fas fa-exchange-alt"></i> {{ _("Change") }}
+                </button>
+                <button type="button" class="btn btn-mini"
+                        data-bind="click: $root.removeSpool, enable: $root.canManage() && !$root.busy(), visible: spool_id !== null, attr: {'aria-label': $root.toolLabel(tool) + ': ' + $root.labels.removeSpool}"
+                        style="display: none">
+                    <i class="fas fa-times"></i> {{ _("Remove") }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info filaman-suggestion" style="display: none" role="alert" data-bind="visible: suggestion()">
+        <div data-bind="text: suggestionText"></div>
+        <div class="filaman-tool-actions">
+            <button type="button" class="btn btn-mini btn-primary" data-bind="click: acceptSuggestion, enable: canManage() && !busy()">
+                <i class="fas fa-check"></i> {{ _("Accept") }}
+            </button>
+            <button type="button" class="btn btn-mini" data-bind="click: dismissSuggestion, enable: canManage() && !busy()">
+                <i class="fas fa-times"></i> {{ _("Dismiss") }}
+            </button>
+        </div>
+    </div>
+
+    <p class="small muted" style="display: none" data-bind="visible: waitingCount() > 0">
+        <i class="fas fa-clock"></i>
+        <span data-bind="text: waitingText"></span>
+    </p>
+
+    <div class="filaman-queue" style="display: none" data-bind="visible: problemEntries().length > 0">
+        <div class="alert alert-error" role="alert">
+            <strong>{{ _("Usage not booked") }}</strong>
+            <div class="small" style="display: none" data-bind="visible: hasUncertain">
+                {{ _("Retrying an uncertain entry can book the usage twice, because FilaMan may have received it already.") }}
+            </div>
+        </div>
+        <div data-bind="foreach: problemEntries">
+            <div class="filaman-entry">
+                <div class="small" data-bind="text: $root.entryText($data)"></div>
+                <div class="small" data-bind="css: {'text-error': state === 'failed', 'text-warning': state === 'uncertain'}, text: $root.stateText(state)"></div>
+                <div class="small muted" data-bind="text: $root.entryReason($data), visible: $root.entryReason($data)"></div>
+                <div class="filaman-tool-actions">
+                    <button type="button" class="btn btn-mini"
+                            data-bind="click: $root.retryEntry, enable: $root.canManage() && !$root.busy()">
+                        <i class="fas fa-redo"></i> {{ _("Retry") }}
+                    </button>
+                    <button type="button" class="btn btn-mini btn-danger"
+                            data-bind="click: $root.discardEntry, enable: $root.canManage() && !$root.busy()">
+                        <i class="fas fa-trash-alt"></i> {{ _("Discard") }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

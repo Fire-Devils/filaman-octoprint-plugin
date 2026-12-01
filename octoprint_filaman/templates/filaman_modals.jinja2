@@ -1,0 +1,61 @@
+<div id="plugin_filaman_spool_modal" class="modal hide fade filaman-modal" tabindex="-1" role="dialog" aria-labelledby="plugin_filaman_spool_modal_title">
+    <div class="modal-header">
+        <a href="javascript:void(0)" class="close" data-dismiss="modal" aria-label="{{ _('Close') }}">&times;</a>
+        <h3 id="plugin_filaman_spool_modal_title" data-bind="text: modalTitle"></h3>
+    </div>
+    <div class="modal-body">
+        <div class="filaman-modal-toolbar">
+            <input type="search" class="filaman-search input-block-level" autocomplete="off"
+                   placeholder="{{ _('Search: manufacturer, name, material, colour, location, lot, id') }}"
+                   aria-label="{{ _('Search spools') }}"
+                   data-bind="textInput: search">
+            <button type="button" class="btn" data-bind="click: refreshSpools, enable: !spoolsLoading()" title="{{ _('Reload spools from FilaMan') }}" aria-label="{{ _('Reload spools from FilaMan') }}">
+                <i class="fas fa-sync" data-bind="css: {'fa-spin': spoolsLoading}"></i>
+            </button>
+        </div>
+        <div class="alert alert-error" style="display: none" role="alert" data-bind="visible: spoolsError">
+            {{ _("The spools could not be loaded. Check the FilaMan connection in the settings.") }}
+        </div>
+        <div class="filaman-table-wrap">
+            <table class="table table-condensed table-hover filaman-table">
+                <thead>
+                    <tr>
+                        <th class="filaman-col-swatch"></th>
+                        <th aria-sort="none" data-bind="attr: {'aria-sort': sortAria('id')}"><a href="javascript:void(0)" data-bind="click: function () { sortBy('id'); }">{{ _("ID") }} <i class="fas" data-bind="css: sortIcon('id')"></i></a></th>
+                        <th data-bind="attr: {'aria-sort': sortAria('manufacturer')}"><a href="javascript:void(0)" data-bind="click: function () { sortBy('manufacturer'); }">{{ _("Spool") }} <i class="fas" data-bind="css: sortIcon('manufacturer')"></i></a></th>
+                        <th data-bind="attr: {'aria-sort': sortAria('material')}"><a href="javascript:void(0)" data-bind="click: function () { sortBy('material'); }">{{ _("Material") }} <i class="fas" data-bind="css: sortIcon('material')"></i></a></th>
+                        <th data-bind="attr: {'aria-sort': sortAria('color')}"><a href="javascript:void(0)" data-bind="click: function () { sortBy('color'); }">{{ _("Colour") }} <i class="fas" data-bind="css: sortIcon('color')"></i></a></th>
+                        <th data-bind="attr: {'aria-sort': sortAria('remaining')}"><a href="javascript:void(0)" data-bind="click: function () { sortBy('remaining'); }">{{ _("Remaining") }} <i class="fas" data-bind="css: sortIcon('remaining')"></i></a></th>
+                        <th data-bind="attr: {'aria-sort': sortAria('location')}"><a href="javascript:void(0)" data-bind="click: function () { sortBy('location'); }">{{ _("Location") }} <i class="fas" data-bind="css: sortIcon('location')"></i></a></th>
+                        <th data-bind="attr: {'aria-sort': sortAria('lot')}"><a href="javascript:void(0)" data-bind="click: function () { sortBy('lot'); }">{{ _("Lot") }} <i class="fas" data-bind="css: sortIcon('lot')"></i></a></th>
+                    </tr>
+                </thead>
+                <tbody data-bind="foreach: visibleSpools">
+                    <tr class="filaman-row" tabindex="0"
+                        data-bind="click: $root.chooseSpool, css: {'filaman-current': id === $root.currentSpoolId()}, event: {keydown: function (d, e) { if (e.which === 13 || e.which === 32) { $root.chooseSpool(d); return false; } return true; }}">
+                        <td><span class="filaman-swatch" data-bind="style: $root.swatchStyle(colors)"></span></td>
+                        <td data-bind="text: id"></td>
+                        <td><span data-bind="text: $root.spoolTitle($data)"></span></td>
+                        <td data-bind="text: material ? material + (subgroup ? ' / ' + subgroup : '') : ''"></td>
+                        <td data-bind="text: color_name || ''"></td>
+                        <td data-bind="text: $root.formatWeight(remaining_g), css: {'text-warning': $root.isLow($data)}"></td>
+                        <td data-bind="text: $root.locationName(location_id)"></td>
+                        <td data-bind="text: lot_number || ''"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" style="display: none" data-bind="visible: !spoolsLoading() && !spoolsError() && filteredSpools().length === 0">
+            {{ _("No spools found.") }}
+        </p>
+        <p style="display: none" data-bind="visible: hiddenCount() > 0">
+            <button type="button" class="btn btn-block" data-bind="click: showMore">
+                {{ _("Show more") }} <span class="muted" data-bind="text: '(' + hiddenCount() + ')'"></span>
+            </button>
+        </p>
+    </div>
+    <div class="modal-footer">
+        <span class="muted pull-left small" data-bind="text: filteredSpools().length + ' / ' + spools().length"></span>
+        <button type="button" class="btn" data-dismiss="modal" aria-hidden="true">{{ _("Close") }}</button>
+    </div>
+</div>

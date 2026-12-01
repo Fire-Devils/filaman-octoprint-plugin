@@ -1,0 +1,4 @@
+include LICENSE README.md
+recursive-include octoprint_filaman/templates *
+recursive-include octoprint_filaman/static *
+recursive-include octoprint_filaman/translations *
