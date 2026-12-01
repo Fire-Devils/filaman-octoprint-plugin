@@ -181,8 +181,16 @@ class FilaManPlugin(
             data.pop("url", None)  # hidden from this user (restricted path): keep it
         if "url" in data:
             data["url"] = data["url"].strip()
-            if "api_key" not in data and not self._same_server(data["url"]):
-                # The stored key belongs to the stored server: never send it elsewhere.
+        if "api_key" not in data:
+            # The stored key belongs to the stored address and TLS setting: never send
+            # it elsewhere or over a less protected connection.
+            moved = "url" in data and not self._same_server(data["url"], self._settings.get(["url"]))
+            weaker = (
+                "verify_tls" in data
+                and not data["verify_tls"]
+                and bool(self._settings.get(["verify_tls"]))
+            )
+            if moved or weaker:
                 data["api_key"] = ""
         self._sanitize_settings(data)
         old = self._cfg.identity() if self._cfg else None
@@ -202,14 +210,13 @@ class FilaManPlugin(
         self._send_state()
         return result
 
-    def _same_server(self, url):
-        """True when ``url`` is the stored FilaMan address (after normalization)."""
+    @staticmethod
+    def _same_server(url, stored):
+        """True when both addresses are equal after normalization."""
         try:
-            new = fm_client.normalize_url(url)
-            old = fm_client.normalize_url(self._settings.get(["url"]) or "")
+            return fm_client.normalize_url(url) == fm_client.normalize_url(stored or "")
         except ValueError:
             return False
-        return new == old
 
     @staticmethod
     def _sanitize_settings(data):
@@ -1206,7 +1213,7 @@ class FilaManPlugin(
         if not key:
             # The stored key may only be used against the stored address.
             cfg = self._cfg
-            if cfg is not None and cfg.api_key and cfg.url and self._same_server(url):
+            if cfg is not None and cfg.api_key and cfg.url and self._same_server(url, cfg.url):
                 key = cfg.api_key
                 verify = verify or cfg.verify_tls  # never weaker than stored
         code, message = fm_client.check_connection(url, key, verify)

@@ -72,9 +72,9 @@ def test_settings_load_with_key_unset(tmp_path):
 @pytest.mark.parametrize("empty", ["", "   ", None, 5, [], {}])
 def test_saving_empty_key_keeps_the_stored_one(tmp_path, server, sim, empty):
     p = make_plugin(tmp_path, server)
-    p.on_settings_save({"api_key": empty, "verify_tls": False})
+    p.on_settings_save({"api_key": empty, "track_usage": False})
     assert p._settings.get(["api_key"]) == KEY
-    assert p._cfg.api_key == KEY and p._cfg.verify_tls is False
+    assert p._cfg.api_key == KEY and p._cfg.track_usage is False
 
 
 def test_saving_new_key_replaces_and_strips(tmp_path, server, sim):
@@ -298,7 +298,7 @@ def test_changing_the_address_without_key_drops_the_stored_key(tmp_path, server,
 def test_changing_the_path_drops_the_key_and_test_does_not_use_it(tmp_path, server, sim):
     p = make_plugin(tmp_path, server)
     other = p._settings.get(["url"]) + "/other"
-    assert not p._same_server(other)
+    assert not p._same_server(other, p._settings.get(["url"]))
     p.on_settings_save({"url": other})
     assert not p._settings.get(["api_key"])
 
@@ -323,10 +323,33 @@ def test_hidden_url_does_not_clear_anything(tmp_path, server, sim):
 def test_stored_key_is_never_tested_with_weaker_tls(tmp_path, server, sim, monkeypatch, stored, typed_key, expected):
     import octoprint_filaman
     p = make_plugin(tmp_path, server)
-    p.on_settings_save({"verify_tls": stored})
+    p.on_settings_save({"verify_tls": stored, "api_key": KEY})
     seen = []
     monkeypatch.setattr(octoprint_filaman.fm_client, "check_connection",
                         lambda url, key, verify: seen.append((key, verify)) or ("ok", ""))
     r = api_client(p).post(BASE + "/test", json={"url": p._settings.get(["url"]), "api_key": typed_key,
                                                  "verify_tls": False})
     assert r.status_code == 200 and seen == [(typed_key or KEY, expected)]
+
+
+def test_switching_tls_verification_off_needs_the_key_again(tmp_path, server, sim):
+    p = make_plugin(tmp_path, server)
+    p.on_settings_save({"verify_tls": True, "api_key": KEY})
+    p.on_settings_save({"verify_tls": True, "api_key": ""})
+    assert p._settings.get(["api_key"]) == KEY
+    p.on_settings_save({"verify_tls": False})
+    assert not p._settings.get(["api_key"])
+    p.on_settings_save({"verify_tls": False, "api_key": KEY})
+    p.on_settings_save({"verify_tls": True})
+    assert p._settings.get(["api_key"]) == KEY
+
+
+def test_test_uses_address_and_key_of_one_snapshot(tmp_path, server, sim, monkeypatch):
+    import octoprint_filaman
+    p = make_plugin(tmp_path, server)
+    p._settings.set(["url"], "http://new.example")  # settings changed, snapshot still old
+    seen = []
+    monkeypatch.setattr(octoprint_filaman.fm_client, "check_connection",
+                        lambda url, key, verify: seen.append(key) or ("ok", ""))
+    api_client(p).post(BASE + "/test", json={"url": "http://new.example", "api_key": ""})
+    assert seen == [""]
