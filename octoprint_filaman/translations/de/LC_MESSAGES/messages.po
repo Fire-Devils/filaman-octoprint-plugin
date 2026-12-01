@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: FilaMan 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 22:07+0100\n"
+"POT-Creation-Date: 2026-12-01 22:12+0100\n"
 "PO-Revision-Date: 2026-12-01 21:43+0100\n"
 "Last-Translator: FilaMan plugin\n"
 "Language: de\n"
@@ -257,7 +257,10 @@ msgid ""
 "The usage could not be saved on the OctoPrint host yet. It is tried again"
 " at the next booking. Check disk space and permissions of the plugin data"
 " folder."
-msgstr "Der Verbrauch konnte auf dem OctoPrint-Rechner noch nicht gespeichert werden. Bei der nächsten Buchung wird es erneut versucht. Prüfe Speicherplatz und Rechte des Plugin-Datenordners."
+msgstr ""
+"Der Verbrauch konnte auf dem OctoPrint-Rechner noch nicht gespeichert "
+"werden. Bei der nächsten Buchung wird es erneut versucht. Prüfe "
+"Speicherplatz und Rechte des Plugin-Datenordners."
 
 #: octoprint_filaman/static/js/filaman.js:812
 #, python-format
@@ -392,11 +395,11 @@ msgstr "API-Schlüssel"
 
 #: octoprint_filaman/templates/filaman_settings.jinja2:23
 msgid ""
-"The stored key is kept when this field is empty. Enter a key only to "
-"replace it."
+"The stored key is kept when this field is empty. If you change the "
+"address, enter the key again."
 msgstr ""
 "Der gespeicherte Schlüssel bleibt erhalten, wenn dieses Feld leer ist. "
-"Gib nur einen Schlüssel ein, um ihn zu ersetzen."
+"Wenn du die Adresse änderst, gib den Schlüssel erneut ein."
 
 #: octoprint_filaman/templates/filaman_settings.jinja2:29
 msgid "Verify TLS certificate"
@@ -547,6 +550,4 @@ msgstr ""
 #: octoprint_filaman/templates/filaman_sidebar.jinja2:86
 msgid "Retry"
 msgstr "Erneut versuchen"
-
-
 

@@ -283,3 +283,50 @@ def test_plugin_load_registers_hooks():
     assert set(m.__plugin_hooks__) == {"octoprint.comm.protocol.gcode.sent", "octoprint.access.permissions"}
     assert m.__plugin_implementation__ is not None
     assert m.__plugin_pythoncompat__ == ">=3.9,<4"
+
+
+# ---- stored key stays with the stored address -----------------------------------------------------
+
+
+@pytest.mark.parametrize("url", ["http://evil.example", "https://127.0.0.1:1", "", "not a url"])
+def test_changing_the_address_without_key_drops_the_stored_key(tmp_path, server, sim, url):
+    p = make_plugin(tmp_path, server)
+    p.on_settings_save({"url": url, "api_key": ""})
+    assert not p._settings.get(["api_key"])
+
+
+def test_changing_the_path_drops_the_key_and_test_does_not_use_it(tmp_path, server, sim):
+    p = make_plugin(tmp_path, server)
+    other = p._settings.get(["url"]) + "/other"
+    assert not p._same_server(other)
+    p.on_settings_save({"url": other})
+    assert not p._settings.get(["api_key"])
+
+
+def test_address_variants_and_typed_key_keep_working(tmp_path, server, sim):
+    p = make_plugin(tmp_path, server)
+    url = p._settings.get(["url"])
+    p.on_settings_save({"url": url + "/api/v1/", "api_key": ""})
+    assert p._settings.get(["api_key"]) == KEY
+    p.on_settings_save({"url": "http://new.example", "api_key": "new-key"})
+    assert p._settings.get(["api_key"]) == "new-key"
+
+
+def test_hidden_url_does_not_clear_anything(tmp_path, server, sim):
+    p = make_plugin(tmp_path, server)
+    url = p._settings.get(["url"])
+    p.on_settings_save({"url": None, "api_key": ""})
+    assert p._settings.get(["url"]) == url and p._settings.get(["api_key"]) == KEY
+
+
+@pytest.mark.parametrize("stored,typed_key,expected", [(True, "", True), (False, "", False), (True, "typed", False)])
+def test_stored_key_is_never_tested_with_weaker_tls(tmp_path, server, sim, monkeypatch, stored, typed_key, expected):
+    import octoprint_filaman
+    p = make_plugin(tmp_path, server)
+    p.on_settings_save({"verify_tls": stored})
+    seen = []
+    monkeypatch.setattr(octoprint_filaman.fm_client, "check_connection",
+                        lambda url, key, verify: seen.append((key, verify)) or ("ok", ""))
+    r = api_client(p).post(BASE + "/test", json={"url": p._settings.get(["url"]), "api_key": typed_key,
+                                                 "verify_tls": False})
+    assert r.status_code == 200 and seen == [(typed_key or KEY, expected)]

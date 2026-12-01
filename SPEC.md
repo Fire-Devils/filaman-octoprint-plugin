@@ -95,3 +95,4 @@ Spool deleted in FilaMan (404 on refresh): keep selection, notice once.
 - 404 on the spool fetch in the sender -> `failed` (`http_404`). Failed checkpoint recovery is kept as `checkpoint.json.recovery-<ts>`.
 - Autoset baseline is renewed after off/on and after poll gaps of more than 10 minutes.
 - Pre-print check uses `onBeforePrintStart`; `GET /requirements?origin=&path=` checks a specific local file.
+- Changing the FilaMan address without a new key clears the stored key; `/test` uses the stored key only for the stored address and never with weaker TLS verification.

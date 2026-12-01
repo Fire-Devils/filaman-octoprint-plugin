@@ -177,8 +177,13 @@ class FilaManPlugin(
             data.pop("api_key", None)  # empty keeps the stored key
         else:
             data["api_key"] = key.strip()
+        if not isinstance(data.get("url"), str):
+            data.pop("url", None)  # hidden from this user (restricted path): keep it
         if "url" in data:
-            data["url"] = data["url"].strip() if isinstance(data["url"], str) else ""
+            data["url"] = data["url"].strip()
+            if "api_key" not in data and not self._same_server(data["url"]):
+                # The stored key belongs to the stored server: never send it elsewhere.
+                data["api_key"] = ""
         self._sanitize_settings(data)
         old = self._cfg.identity() if self._cfg else None
         result = super(FilaManPlugin, self).on_settings_save(data)
@@ -196,6 +201,15 @@ class FilaManPlugin(
         self._request_refresh()
         self._send_state()
         return result
+
+    def _same_server(self, url):
+        """True when ``url`` is the stored FilaMan address (after normalization)."""
+        try:
+            new = fm_client.normalize_url(url)
+            old = fm_client.normalize_url(self._settings.get(["url"]) or "")
+        except ValueError:
+            return False
+        return new == old
 
     @staticmethod
     def _sanitize_settings(data):
@@ -1190,10 +1204,11 @@ class FilaManPlugin(
         verify = body.get("verify_tls")
         verify = True if verify is None else bool(verify)
         if not key:
-            # The stored key may only be used against the stored server.
+            # The stored key may only be used against the stored address.
             cfg = self._cfg
-            if cfg is not None and cfg.api_key and fm_client.same_origin(url, cfg.url):
+            if cfg is not None and cfg.api_key and cfg.url and self._same_server(url):
                 key = cfg.api_key
+                verify = verify or cfg.verify_tls  # never weaker than stored
         code, message = fm_client.check_connection(url, key, verify)
         return flask.jsonify({"ok": code == "ok", "code": code, "message": message})
 

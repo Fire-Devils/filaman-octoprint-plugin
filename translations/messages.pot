@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 22:07+0100\n"
+"POT-Creation-Date: 2026-12-01 22:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -369,8 +369,8 @@ msgstr ""
 
 #: octoprint_filaman/templates/filaman_settings.jinja2:23
 msgid ""
-"The stored key is kept when this field is empty. Enter a key only to "
-"replace it."
+"The stored key is kept when this field is empty. If you change the "
+"address, enter the key again."
 msgstr ""
 
 #: octoprint_filaman/templates/filaman_settings.jinja2:29
