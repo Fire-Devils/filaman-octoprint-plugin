@@ -280,7 +280,11 @@ def test_templates_assets_and_defaults(tmp_path):
 def test_plugin_load_registers_hooks():
     import octoprint_filaman as m
     m.__plugin_load__()
-    assert set(m.__plugin_hooks__) == {"octoprint.comm.protocol.gcode.sent", "octoprint.access.permissions"}
+    assert set(m.__plugin_hooks__) == {
+        "octoprint.comm.protocol.gcode.sent",
+        "octoprint.access.permissions",
+        "octoprint.plugin.softwareupdate.check_config",
+    }
     assert m.__plugin_implementation__ is not None
     assert m.__plugin_pythoncompat__ == ">=3.9,<4"
 

@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install "OctoPrint>=1.10" -e . pytest
+      - name: Test
+        run: python -m pytest -q
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check tag matches plugin version
+        run: |
+          ver=$(sed -n 's/^plugin_version = "\(.*\)"/\1/p' setup.py)
+          if [ "$GITHUB_REF_NAME" != "v$ver" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match setup.py version v$ver" >&2
+            exit 1
+          fi
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+      - name: Build source archive
+        run: git archive --format=zip --prefix=OctoPrint-FilaMan/ -o "OctoPrint-FilaMan-${VERSION}.zip" HEAD
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "OctoPrint-FilaMan-${VERSION}.zip" --title "FilaMan ${VERSION}" --generate-notes

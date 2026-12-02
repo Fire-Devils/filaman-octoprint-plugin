@@ -22,14 +22,35 @@ FilaMan itself needs no changes; all connections go out from OctoPrint.
 
 ## Install
 
-Via the plugin manager (Get More... > From URL) or pip, in OctoPrint's environment:
+Via the Plugin Manager (Get More... > From URL) with
+`https://github.com/Fire-Devils/filaman-octoprint-plugin/archive/main.zip`, or with pip in
+OctoPrint's environment:
 
     pip install https://github.com/Fire-Devils/filaman-octoprint-plugin/archive/main.zip
+
+Updates are offered through OctoPrint's Software Update (GitHub releases).
 
 Then open Settings > FilaMan, enter the FilaMan URL and an API key, and press "Test".
 OctoPrint >= 1.10 and Python >= 3.9 are required.
 
-## Permissions
+## Slot view in FilaMan (driver "OctoPrint")
+
+The companion driver shows your OctoPrint tools as slots ("Tool 0", "Tool 1", ...) in
+FilaMan's slot view. Assigning a spool to a slot there selects it for that tool in OctoPrint,
+and FilaMan shows the spools selected in OctoPrint. The driver never books usage and never
+moves spools; this plugin does both.
+
+- Install: in FilaMan open Admin > Plugins > Browse Plugins and install "OctoPrint".
+  FilaMan 2.14.1 or newer is required.
+- Setup: add a printer with that driver and enter the OctoPrint URL and an OctoPrint API key.
+  The key's user needs the Status permission and "Manage FilaMan" (without it only the
+  display works).
+- Removing a spool from a tool currently works only in OctoPrint.
+
+Source and a troubleshooting table:
+[FilaMan OctoPrint Driver](https://github.com/Fire-Devils/FilaMan-OctoPrint-Driver).
+
+## Configuration and permissions
 
 FilaMan API key: create it for a user that may read spools and write spool events
 (`spools` read, `spool_events:read`, `spool_events:create_consumption`,
@@ -49,7 +70,6 @@ permission, the connection test and the settings need Settings (admin).
 - Weights are calculated from length with the spool's diameter and density (1.75 mm and
   1.24 g/cm3 if FilaMan has none), so they are estimates.
 - Without a spool selected for a tool its usage is dropped (and reported).
-- No automatic updates through OctoPrint's software update yet.
 
 ## Development
 

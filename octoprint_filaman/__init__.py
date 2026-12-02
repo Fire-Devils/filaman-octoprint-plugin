@@ -158,6 +158,19 @@ class FilaManPlugin(
 
     # ---------------------------------------------------------------- settings
 
+    def get_update_information(self):
+        return {
+            "filaman": {
+                "displayName": "FilaMan",
+                "displayVersion": self._plugin_version,
+                "type": "github_release",
+                "user": "Fire-Devils",
+                "repo": "filaman-octoprint-plugin",
+                "current": self._plugin_version,
+                "pip": "https://github.com/Fire-Devils/filaman-octoprint-plugin/archive/{target_version}.zip",
+            }
+        }
+
     def get_settings_defaults(self):
         return json.loads(json.dumps(DEFAULT_SETTINGS))
 
@@ -1308,4 +1321,5 @@ def __plugin_load__():
     __plugin_hooks__ = {
         "octoprint.comm.protocol.gcode.sent": plugin.on_gcode_sent,
         "octoprint.access.permissions": _get_permissions,
+        "octoprint.plugin.softwareupdate.check_config": plugin.get_update_information,
     }
