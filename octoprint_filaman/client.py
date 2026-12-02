@@ -14,6 +14,7 @@ There are no automatic retries and redirects are never followed.
 """
 from __future__ import absolute_import, division, print_function, unicode_literals
 
+import json
 import math
 
 import requests
@@ -350,6 +351,17 @@ class FilaManClient(object):
 
     def list_locations(self):
         return self._paginate("/locations")
+
+    def create_location(self, name):
+        """Create a location (needs ``locations:create``). Returns the created dict."""
+        _status, body = self._request("POST", "/locations", json_body={"name": name})
+        try:
+            data = json.loads(body.decode("utf-8"))
+        except Exception:
+            raise InvalidResponse("response is not JSON")
+        if not isinstance(data, dict) or "id" not in data:
+            raise InvalidResponse("unexpected response shape")
+        return data
 
     def list_events(self, page_size=50):
         data = self._get_json(

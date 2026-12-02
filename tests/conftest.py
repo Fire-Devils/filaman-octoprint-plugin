@@ -175,6 +175,10 @@ class FilaManSim(object):
         if path == "/api/v1/spools":
             items = [self.spools[k] for k in sorted(self.spools, reverse=True)]
             return ("json", 200, {"items": items, "total": len(items), "page": 1, "page_size": 200})
+        if path == "/api/v1/locations" and req["method"] == "POST":
+            loc = {"id": max([l["id"] for l in self.locations] or [0]) + 1, "name": req["json"]["name"]}
+            self.locations.append(loc)
+            return ("json", 201, loc)
         if path == "/api/v1/locations":
             return ("json", 200, {"items": self.locations, "total": len(self.locations), "page": 1, "page_size": 200})
         return ("json", 404, {"detail": "unknown"})

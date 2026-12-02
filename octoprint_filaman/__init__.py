@@ -52,6 +52,14 @@ def _valid_id(value):
     return isinstance(value, int) and not isinstance(value, bool) and value >= 1
 
 
+def _convert_locations(raw):
+    out = []
+    for loc in raw:
+        if isinstance(loc, dict) and _valid_id(loc.get("id")):
+            out.append({"id": loc["id"], "name": str(loc.get("name") or "")[:200]})
+    return out
+
+
 class _Config(object):
     """Immutable snapshot of the settings the workers need."""
 
@@ -1011,16 +1019,9 @@ class FilaManPlugin(
         if denied:
             return denied
 
-        def convert(raw):
-            out = []
-            for loc in raw:
-                if isinstance(loc, dict) and _valid_id(loc.get("id")):
-                    out.append({"id": loc["id"], "name": str(loc.get("name") or "")[:200]})
-            return out
-
         try:
             items = self._cached_list(
-                "_loc_cache", lambda c: c.list_locations(), convert,
+                "_loc_cache", lambda c: c.list_locations(), _convert_locations,
                 flask.request.args.get("refresh") in ("1", "true"),
             )
         except fm_client.FilaManError as exc:
@@ -1196,14 +1197,16 @@ class FilaManPlugin(
             tools.append(row)
         return {"available": True, "tools": tools, "problems": problems}
 
-    @octoprint.plugin.BlueprintPlugin.route("/test", methods=["POST"])
-    def api_test(self):
-        denied = self._deny("SETTINGS")
-        if denied:
-            return denied
-        body = self._json_body()
+    def _form_credentials(self, body=None):
+        """Credentials typed into the settings form: ``(url, key, verify)`` or None.
+
+        An empty key falls back to the stored one only for the stored server and
+        never with weaker TLS verification than stored.
+        """
         if body is None:
-            return self._err("bad_request", "Expected a JSON object", 400)
+            body = self._json_body()
+        if body is None:
+            return None
         url = body.get("url")
         key = body.get("api_key")
         url = url.strip() if isinstance(url, str) else ""
@@ -1211,11 +1214,70 @@ class FilaManPlugin(
         verify = body.get("verify_tls")
         verify = True if verify is None else bool(verify)
         if not key:
-            # The stored key may only be used against the stored address.
             cfg = self._cfg
             if cfg is not None and cfg.api_key and cfg.url and self._same_server(url, cfg.url):
                 key = cfg.api_key
                 verify = verify or cfg.verify_tls  # never weaker than stored
+        return url, key, verify
+
+    def _form_client(self):
+        """Returns ``(client, body, None)`` or ``(None, None, error_response)``."""
+        body = self._json_body()
+        creds = self._form_credentials(body)
+        if creds is None:
+            return None, None, self._err("bad_request", "Expected a JSON object", 400)
+        try:
+            return fm_client.FilaManClient(*creds), body, None
+        except ValueError:
+            return None, None, self._err("bad_request", "Invalid FilaMan address", 400)
+
+    @octoprint.plugin.BlueprintPlugin.route("/locations/lookup", methods=["POST"])
+    def api_locations_lookup(self):
+        denied = self._deny("SETTINGS")
+        if denied:
+            return denied
+        client, _body, error = self._form_client()
+        if error is not None:
+            return error
+        try:
+            items = _convert_locations(client.list_locations())
+        except fm_client.FilaManError as exc:
+            return self._error_response_for(exc)
+        return flask.jsonify({"locations": items})
+
+    @octoprint.plugin.BlueprintPlugin.route("/locations/create", methods=["POST"])
+    def api_locations_create(self):
+        denied = self._deny("SETTINGS")
+        if denied:
+            return denied
+        client, body, error = self._form_client()
+        if error is not None:
+            return error
+        name = body.get("name")
+        name = name.strip() if isinstance(name, str) else ""
+        if not 1 <= len(name) <= 100:
+            return self._err("bad_request", "The name must have 1 to 100 characters", 400)
+        try:
+            for loc in _convert_locations(client.list_locations()):
+                if loc["name"].strip().casefold() == name.casefold():
+                    return flask.jsonify({"location": loc, "created": False})
+            made = _convert_locations([client.create_location(name)])
+            if not made:
+                raise fm_client.InvalidResponse("unexpected response shape")
+        except fm_client.FilaManError as exc:
+            return self._error_response_for(exc)
+        self._loc_cache = (0.0, None)
+        return flask.jsonify({"location": made[0], "created": True})
+
+    @octoprint.plugin.BlueprintPlugin.route("/test", methods=["POST"])
+    def api_test(self):
+        denied = self._deny("SETTINGS")
+        if denied:
+            return denied
+        creds = self._form_credentials()
+        if creds is None:
+            return self._err("bad_request", "Expected a JSON object", 400)
+        url, key, verify = creds
         code, message = fm_client.check_connection(url, key, verify)
         return flask.jsonify({"ok": code == "ok", "code": code, "message": message})
 

@@ -96,3 +96,10 @@ Spool deleted in FilaMan (404 on refresh): keep selection, notice once.
 - Autoset baseline is renewed after off/on and after poll gaps of more than 10 minutes.
 - Pre-print check uses `onBeforePrintStart`; `GET /requirements?origin=&path=` checks a specific local file.
 - Changing the FilaMan address or switching off TLS verification without a new key clears the stored key; `/test` uses the stored key only for the stored address and never with weaker TLS verification.
+
+## Changes in 0.2.0
+- `POST /locations/lookup` `{url, api_key, verify_tls}` -> `{locations:[{id,name}]}` (SETTINGS permission). Lets the settings dialog load locations from the typed, not yet saved values.
+- `POST /locations/create` `{url, api_key, verify_tls, name}` -> `{location:{id,name}, created}` (SETTINGS). Name stripped, 1..100 chars (else 400 `bad_request`). A location with the same name (case-insensitive) is returned with `created:false` instead of creating a duplicate. Invalidates the locations cache. Needs `locations:create` for the API key user.
+- Both use the credential rules of `/test` (one shared helper): an empty key uses the stored key only for the stored server and never with weaker TLS verification. The client has `create_location(name)`.
+- Settings dialog: "Load locations" button (also run after a successful connection test), "New location" input with "Create" button, "Read tools" button with status text (tool count from the OctoPrint printer profile extruder count). Permission hint mentions creating locations.
+- German translations added.

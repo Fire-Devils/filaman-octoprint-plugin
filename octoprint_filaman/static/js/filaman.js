@@ -584,6 +584,12 @@ $(function () {
         self.testing = ko.observable(false);
         self.testResult = ko.observable(null);
         self.testOk = ko.observable(false);
+        self.locLoading = ko.observable(false);
+        self.locStatus = ko.observable(null);
+        self.locStatusOk = ko.observable(false);
+        self.newLocationName = ko.observable("");
+        self.toolsStatus = ko.observable(null);
+        self.toolsLoading = ko.observable(false);
 
         var plug = function () {
             return self.settings.settings.plugins.filaman;
@@ -646,6 +652,110 @@ $(function () {
             return gettext("The connection test failed.");
         };
 
+        var locErrorText = function (xhr) {
+            if (xhr && xhr.status === 403) {
+                return gettext("You do not have permission for this action.");
+            }
+            var code = xhr && xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error.code : "";
+            if (code === "auth") {
+                return gettext("The API key was rejected or lacks permissions.");
+            }
+            if (code === "tls") {
+                return gettext("TLS/certificate error. Check the certificate or disable certificate verification.");
+            }
+            if (code === "not_reachable" || code === "invalid_url" || code === "bad_request") {
+                return gettext("FilaMan is not reachable. Check the address and the network.");
+            }
+            return gettext("The locations could not be loaded.");
+        };
+
+        var formCredentials = function (extra) {
+            var s = plug();
+            return _.extend(
+                {
+                    url: s.url() || "",
+                    api_key: self.apiKeyInput() || "",
+                    verify_tls: !!s.verify_tls()
+                },
+                extra || {}
+            );
+        };
+
+        self.lookupLocations = function () {
+            self.locLoading(true);
+            self.locStatus(null);
+            return OctoPrint.postJson(baseUrl() + "locations/lookup", formCredentials())
+                .done(function (resp) {
+                    self.locations((resp && resp.locations) || []);
+                    self.locStatusOk(true);
+                    self.locStatus(
+                        _.sprintf(gettext("%(count)d locations loaded."), {
+                            count: ((resp && resp.locations) || []).length
+                        })
+                    );
+                })
+                .fail(function (xhr) {
+                    self.locStatusOk(false);
+                    self.locStatus(locErrorText(xhr));
+                })
+                .always(function () {
+                    self.locLoading(false);
+                });
+        };
+
+        self.canCreateLocation = ko.pureComputed(function () {
+            return $.trim(self.newLocationName() || "") !== "" && !self.locLoading();
+        });
+
+        self.createLocation = function () {
+            if (!self.canCreateLocation()) return;
+            self.locLoading(true);
+            self.locStatus(null);
+            OctoPrint.postJson(
+                baseUrl() + "locations/create",
+                formCredentials({name: $.trim(self.newLocationName())})
+            )
+                .done(function (resp) {
+                    var loc = resp && resp.location;
+                    var created = !!(resp && resp.created);
+                    self.newLocationName("");
+                    var finish = function () {
+                        if (loc) plug().location_id(loc.id);
+                        self.locStatusOk(true);
+                        self.locStatus(
+                            created
+                                ? gettext("Location created.")
+                                : gettext("Location already existed and was selected.")
+                        );
+                    };
+                    self.locLoading(false);
+                    self.lookupLocations().always(function () {
+                        var msg = self.locStatus();
+                        finish();
+                        if (!self.locStatusOk()) self.locStatus(msg);
+                    });
+                })
+                .fail(function (xhr) {
+                    self.locLoading(false);
+                    self.locStatusOk(false);
+                    self.locStatus(locErrorText(xhr));
+                });
+        };
+
+        self.readTools = function () {
+            self.toolsLoading(true);
+            self.toolsStatus(null);
+            self.requestState().always(function () {
+                var n = self.tools().length;
+                self.toolsLoading(false);
+                self.toolsStatus(
+                    n === 1
+                        ? gettext("1 tool found in the current printer profile.")
+                        : _.sprintf(gettext("%(count)d tools found in the current printer profile."), {count: n})
+                );
+            });
+        };
+
         self.runTest = function () {
             var s = plug();
             self.testing(true);
@@ -658,6 +768,7 @@ $(function () {
                 .done(function (resp) {
                     self.testOk(!!(resp && resp.ok));
                     self.testResult(self.testResultText(resp ? resp.code : "error"));
+                    if (resp && resp.ok) self.lookupLocations();
                 })
                 .fail(function (xhr) {
                     self.testOk(false);
@@ -675,6 +786,9 @@ $(function () {
         self.onSettingsShown = function () {
             self.apiKeyInput("");
             self.testResult(null);
+            self.locStatus(null);
+            self.toolsStatus(null);
+            self.newLocationName("");
             self.requestState();
             self.loadLocations();
         };

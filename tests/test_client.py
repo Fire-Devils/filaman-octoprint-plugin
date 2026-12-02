@@ -97,6 +97,20 @@ def test_post_consumption_body(server):
     assert req["json"] == {"delta_weight_g": -1.5, "event_at": "2026-01-01T00:00:00+00:00", "note": "note"}
 
 
+def test_create_location(server):
+    server.responder = lambda r: ("json", 201, {"id": 5, "name": "Box"})
+    assert mk(server).create_location("Box")["id"] == 5
+    req = server.requests[0]
+    assert req["method"] == "POST" and req["path"] == "/api/v1/locations" and req["json"] == {"name": "Box"}
+
+
+@pytest.mark.parametrize("body", [[1], {"name": "x"}, b"nope"])
+def test_create_location_bad_shape(server, body):
+    server.responder = lambda r: ("json", 201, body)
+    with pytest.raises(fc.InvalidResponse):
+        mk(server).create_location("Box")
+
+
 @pytest.mark.parametrize("w", [0, 1.0, float("nan"), float("inf"), -float("inf"), "x", None])
 def test_post_consumption_rejects_bad_weight_before_sending(server, w):
     with pytest.raises(NotSent):

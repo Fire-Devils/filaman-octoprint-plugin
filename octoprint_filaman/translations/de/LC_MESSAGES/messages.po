@@ -364,10 +364,12 @@ msgstr "Benötigte Rechte des Benutzers hinter dem API-Schlüssel:"
 #: octoprint_filaman/templates/filaman_settings.jinja2:6
 msgid ""
 "read spools, read spool events, create consumption events, change the "
-"location of spools."
+"location of spools, create locations (only to create a new location from "
+"here)."
 msgstr ""
 "Spulen lesen, Spulen-Ereignisse lesen, Verbrauchsereignisse anlegen, "
-"Lagerort von Spulen ändern."
+"Lagerort von Spulen ändern, Lagerorte anlegen (nur um von hier aus einen "
+"neuen Lagerort anzulegen)."
 
 #: octoprint_filaman/templates/filaman_settings.jinja2:8
 msgid ""
@@ -552,3 +554,35 @@ msgstr ""
 msgid "Retry"
 msgstr "Erneut versuchen"
 
+msgid "Load locations"
+msgstr "Lagerorte laden"
+
+msgid "New location"
+msgstr "Neuer Lagerort"
+
+msgid "Create"
+msgstr "Anlegen"
+
+msgid "%(count)d locations loaded."
+msgstr "%(count)d Lagerorte geladen."
+
+msgid "The locations could not be loaded."
+msgstr "Die Lagerorte konnten nicht geladen werden."
+
+msgid "Location created."
+msgstr "Lagerort angelegt."
+
+msgid "Location already existed and was selected."
+msgstr "Der Lagerort existierte bereits und wurde ausgewählt."
+
+msgid "1 tool found in the current printer profile."
+msgstr "1 Werkzeug im aktuellen Druckerprofil gefunden."
+
+msgid "%(count)d tools found in the current printer profile."
+msgstr "%(count)d Werkzeuge im aktuellen Druckerprofil gefunden."
+
+msgid "Read tools"
+msgstr "Werkzeuge abfragen"
+
+msgid "The number of tools comes from the extruder count of the current OctoPrint printer profile."
+msgstr "Die Anzahl der Werkzeuge stammt aus der Extruder-Anzahl des aktuellen OctoPrint-Druckerprofils."

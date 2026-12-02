@@ -208,6 +208,7 @@ def test_tool_beyond_count_rejected_for_new_selection(env):
     ("post", "/tools/0/spool", "PLUGIN_FILAMAN_MANAGE"), ("post", "/suggestion/accept", "PLUGIN_FILAMAN_MANAGE"),
     ("post", "/suggestion/dismiss", "PLUGIN_FILAMAN_MANAGE"), ("post", "/queue/x/retry", "PLUGIN_FILAMAN_MANAGE"),
     ("post", "/queue/x/discard", "PLUGIN_FILAMAN_MANAGE"), ("post", "/test", "SETTINGS"),
+    ("post", "/locations/lookup", "SETTINGS"), ("post", "/locations/create", "SETTINGS"),
 ])
 def test_permissions_are_enforced_per_endpoint(env, method, path, perm):
     p, c, *_ = env
@@ -413,3 +414,75 @@ def test_requirements_with_only_one_param_falls_back_to_job(env):
     assert r["available"] is True
     r = c.get(BASE + "/requirements", query_string={"path": "a.gcode"}).get_json()
     assert r["available"] is True
+
+
+# ---- locations lookup / create from the settings form --------------------------------------------------
+
+
+def test_lookup_with_form_credentials_before_anything_is_saved(tmp_path, server, sim):
+    p = make_plugin(tmp_path)  # nothing stored
+    c = api_client(p)
+    r = post(c, "/locations/lookup", {"url": server.url, "api_key": "typed", "verify_tls": True})
+    assert r.status_code == 200
+    assert r.get_json() == {"locations": [{"id": 1, "name": "Shelf"}, {"id": 2, "name": "Printer"}]}
+    assert sim.auth_headers[-1] == "ApiKey typed"
+
+
+def test_lookup_stored_key_only_for_same_server(tmp_path, server, second_server, sim):
+    p = make_plugin(tmp_path, server)
+    c = api_client(p)
+    post(c, "/locations/lookup", {"url": server.url, "api_key": ""})
+    assert sim.auth_headers[-1] == "ApiKey secret-key-123"
+    n = len(sim.auth_headers)
+    second_server.responder = sim
+    post(c, "/locations/lookup", {"url": second_server.url, "api_key": ""})
+    assert all(h != "ApiKey secret-key-123" for h in sim.auth_headers[n:])
+
+
+def test_lookup_never_weakens_tls(tmp_path, server, sim):
+    p = make_plugin(tmp_path, server)
+    seen = []
+    import octoprint_filaman.client as fc
+    orig = fc.FilaManClient.__init__
+
+    def spy(self, url, key, verify_tls=True, **kw):
+        seen.append(verify_tls)
+        orig(self, url, key, verify_tls, **kw)
+
+    fc.FilaManClient.__init__ = spy
+    try:
+        post(api_client(p), "/locations/lookup", {"url": server.url, "api_key": "", "verify_tls": False})
+    finally:
+        fc.FilaManClient.__init__ = orig
+    assert seen == [True]  # stored setting verifies, so the form cannot weaken it
+
+
+def test_lookup_errors(tmp_path, server, sim):
+    c = api_client(make_plugin(tmp_path))
+    assert post(c, "/locations/lookup", raw="[]").status_code == 400
+    assert post(c, "/locations/lookup", {"url": "", "api_key": "x"}).status_code == 502
+
+
+def test_create_location(env):
+    p, c, server, sim = env
+    p._loc_cache = (time.time(), [{"id": 9, "name": "stale"}])
+    r = post(c, "/locations/create", {"url": server.url, "api_key": "k", "name": "  Box  "})
+    assert r.status_code == 200
+    assert r.get_json() == {"location": {"id": 3, "name": "Box"}, "created": True}
+    assert p._loc_cache[1] is None  # cache invalidated
+    assert c.get(BASE + "/locations").get_json()["locations"][-1] == {"id": 3, "name": "Box"}
+
+
+def test_create_returns_existing_case_insensitive(env):
+    p, c, server, sim = env
+    r = post(c, "/locations/create", {"url": server.url, "api_key": "k", "name": " shelf "})
+    assert r.get_json() == {"location": {"id": 1, "name": "Shelf"}, "created": False}
+    assert len(sim.locations) == 2
+
+
+@pytest.mark.parametrize("name", [None, "", "   ", 5, "x" * 101])
+def test_create_rejects_bad_name(env, name):
+    p, c, server, sim = env
+    r = post(c, "/locations/create", {"url": server.url, "api_key": "k", "name": name})
+    assert r.status_code == 400 and r.get_json()["error"]["code"] == "bad_request"
+    assert len(sim.locations) == 2

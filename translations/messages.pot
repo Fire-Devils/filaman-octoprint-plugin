@@ -342,7 +342,8 @@ msgstr ""
 #: octoprint_filaman/templates/filaman_settings.jinja2:6
 msgid ""
 "read spools, read spool events, create consumption events, change the "
-"location of spools."
+"location of spools, create locations (only to create a new location from "
+"here)."
 msgstr ""
 
 #: octoprint_filaman/templates/filaman_settings.jinja2:8
@@ -513,3 +514,35 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
+msgid "Load locations"
+msgstr ""
+
+msgid "New location"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "%(count)d locations loaded."
+msgstr ""
+
+msgid "The locations could not be loaded."
+msgstr ""
+
+msgid "Location created."
+msgstr ""
+
+msgid "Location already existed and was selected."
+msgstr ""
+
+msgid "1 tool found in the current printer profile."
+msgstr ""
+
+msgid "%(count)d tools found in the current printer profile."
+msgstr ""
+
+msgid "Read tools"
+msgstr ""
+
+msgid "The number of tools comes from the extruder count of the current OctoPrint printer profile."
+msgstr ""

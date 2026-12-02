@@ -3,7 +3,7 @@
 
     <div class="alert alert-info">
         <strong>{{ _("Required permissions of the API key user:") }}</strong>
-        {{ _("read spools, read spool events, create consumption events, change the location of spools.") }}
+        {{ _("read spools, read spool events, create consumption events, change the location of spools, create locations (only to create a new location from here).") }}
         <br>
         {{ _("Only printing from OctoPrint is tracked. Prints from the printer's SD card are not.") }}
     </div>
@@ -74,7 +74,20 @@
             <select id="filaman_location" class="input-xlarge"
                     data-bind="options: $root.locationOptions, optionsText: 'name', optionsValue: 'id', value: $root.locationProxy, valueAllowUnset: true">
             </select>
+            <button type="button" class="btn" data-bind="click: $root.lookupLocations, enable: !$root.locLoading()">
+                <i class="fas" data-bind="css: $root.locLoading() ? 'fa-spinner fa-spin' : 'fa-sync'"></i> {{ _("Load locations") }}
+            </button>
             <span class="help-block">{{ _("Selecting a spool moves it to this location in FilaMan.") }}</span>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label" for="filaman_new_location">{{ _("New location") }}</label>
+        <div class="controls">
+            <input type="text" id="filaman_new_location" class="input-xlarge" maxlength="100" autocomplete="off" data-bind="value: $root.newLocationName, valueUpdate: 'input'">
+            <button type="button" class="btn" data-bind="click: $root.createLocation, enable: $root.canCreateLocation()">
+                <i class="fas fa-plus"></i> {{ _("Create") }}
+            </button>
+            <span class="filaman-location-status" style="display: none" role="status" data-bind="visible: $root.locStatus(), text: $root.locStatus, css: $root.locStatusOk() ? 'text-success' : 'text-error'"></span>
         </div>
     </div>
     <div class="control-group">
@@ -101,6 +114,11 @@
         <label class="control-label" for="filaman_autoset_tool">{{ _("Tool for automatic assignment") }}</label>
         <div class="controls">
             <select id="filaman_autoset_tool" class="input-small" data-bind="options: $root.autosetToolOptions, optionsText: function (t) { return $root.toolLabel(t); }, value: autoset_tool, valueAllowUnset: true"></select>
+            <button type="button" class="btn" data-bind="click: $root.readTools, enable: !$root.toolsLoading()">
+                <i class="fas" data-bind="css: $root.toolsLoading() ? 'fa-spinner fa-spin' : 'fa-sync'"></i> {{ _("Read tools") }}
+            </button>
+            <span class="filaman-tools-status" style="display: none" role="status" data-bind="visible: $root.toolsStatus(), text: $root.toolsStatus"></span>
+            <span class="help-block">{{ _("The number of tools comes from the extruder count of the current OctoPrint printer profile.") }}</span>
         </div>
     </div>
     <div class="control-group">
