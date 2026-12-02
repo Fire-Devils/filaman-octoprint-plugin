@@ -11,7 +11,7 @@ plugin_description = (
 )
 plugin_author = "Fire-Devils"
 plugin_author_email = ""
-plugin_url = "https://github.com/Fire-Devils/FilaMan-OctoPrint-Plugin"
+plugin_url = "https://github.com/Fire-Devils/filaman-octoprint-plugin"
 plugin_license = "AGPL-3.0-or-later"
 plugin_requires = ["requests"]
 plugin_additional_data = []

@@ -24,7 +24,7 @@ FilaMan itself needs no changes; all connections go out from OctoPrint.
 
 Via the plugin manager (Get More... > From URL) or pip, in OctoPrint's environment:
 
-    pip install https://github.com/Fire-Devils/FilaMan-OctoPrint-Plugin/archive/main.zip
+    pip install https://github.com/Fire-Devils/filaman-octoprint-plugin/archive/main.zip
 
 Then open Settings > FilaMan, enter the FilaMan URL and an API key, and press "Test".
 OctoPrint >= 1.10 and Python >= 3.9 are required.
