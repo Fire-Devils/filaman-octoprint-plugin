@@ -1,4 +1,4 @@
-# FilaMan OctoPrint plugin: specification (v0.1.0)
+# FilaMan OctoPrint plugin: specification (v0.2.0)
 
 Plugin for OctoPrint that uses an existing FilaMan server. FilaMan itself is NOT changed, and no FilaMan
 driver/plugin exists. All connections go out from OctoPrint. Write everything fresh: do not copy code from

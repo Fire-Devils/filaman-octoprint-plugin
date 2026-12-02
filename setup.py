@@ -4,7 +4,7 @@ import setuptools
 plugin_identifier = "filaman"
 plugin_package = "octoprint_filaman"
 plugin_name = "OctoPrint-FilaMan"
-plugin_version = "0.1.0"
+plugin_version = "0.2.0"
 plugin_description = (
     "Pick the filament spool per tool from your FilaMan server and book the "
     "filament used by each print."

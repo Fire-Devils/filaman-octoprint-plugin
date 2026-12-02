@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: FilaMan 0.1.0\n"
+"Project-Id-Version: FilaMan 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 22:15+0100\n"
 "PO-Revision-Date: 2026-12-01 21:43+0100\n"
