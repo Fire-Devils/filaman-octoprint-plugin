@@ -18,7 +18,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install
-        run: pip install "OctoPrint>=1.10" -e . pytest
+        # OctoPrint's setup helpers must be importable while the plugin is built.
+        run: |
+          pip install "OctoPrint>=1.10" pytest
+          pip install --no-build-isolation -e .
       - name: Test
         run: python -m pytest -q
 
